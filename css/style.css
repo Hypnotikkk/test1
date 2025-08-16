@@ -1,0 +1,161 @@
+/* ===== Base ===== */
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: #000; }
+
+/* ===== Wrapper plein écran ===== */
+.app{
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+/* Surface scène */
+.stage{
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ===== Grille 5×5 ===== */
+.grid{
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template-columns: repeat(5, 100%);
+  grid-template-rows: repeat(5, 100%);
+  transition: transform 0.2s ease;
+  padding: 0; margin: 0; list-style: none;
+  will-change: transform;
+}
+
+/* Cellules plein container */
+.cell{ position: relative; width: 100%; height: 100%; }
+.cell-bg{
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: contain;     /* IMPORTANT: on se base là-dessus pour borner le joueur */
+  background: #000;
+  user-select: none; pointer-events: none;
+}
+
+/* Boutons (hotspots) */
+.hotspots{ position: absolute; inset: 0; } /* JS recale left/top/width/height pour coller à l'image */
+.btn, .hotspot{
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 10px 14px;
+  border: none; border-radius: 10px;
+  background: rgba(255,255,255,0.9);
+  color: #111; font-weight: 600;
+  font-size: 14px;
+  cursor: pointer; z-index: 2;
+  box-shadow: 0 6px 16px rgba(0,0,0,.35);
+}
+
+.btn:hover, .hotspot:hover{ transform: translate(-50%, -50%) scale(1.04); }
+.btn:focus-visible, .hotspot:focus-visible{ outline: 2px solid #6cf; outline-offset: 2px; }
+
+/* ===== Positions des boutons (sans inline) ===== */
+/* (0,0) — 1 bouton */
+.cell[data-x="0"][data-y="0"] .hotspot:nth-of-type(1) { top: 75%; left: 90%; }
+
+/* (1,1) — 3 boutons */
+.cell[data-x="1"][data-y="1"] .hotspot:nth-of-type(1) { top: 66%; left: 7%; }
+.cell[data-x="1"][data-y="1"] .hotspot:nth-of-type(2) { top: 75%; left: 93%; }
+.cell[data-x="1"][data-y="1"] .hotspot:nth-of-type(3) { top: 55%; left: 50%; }
+
+/* (0,2) — 1 bouton */
+.cell[data-x="0"][data-y="2"] .hotspot:nth-of-type(1) { top: 71%; left: 93%; }
+
+/* (1,2) — 2 boutons */
+.cell[data-x="1"][data-y="2"] .hotspot:nth-of-type(1) { top: 71%; left: 7%; }
+.cell[data-x="1"][data-y="2"] .hotspot:nth-of-type(2) { top: 71%; left: 93%; }
+
+/* (2,2) — 5 boutons */
+.cell[data-x="2"][data-y="2"] .hotspot:nth-of-type(1) { top: 62%; left: 7%; }
+.cell[data-x="2"][data-y="2"] .hotspot:nth-of-type(2) { top: 71%; left: 7%; }
+.cell[data-x="2"][data-y="2"] .hotspot:nth-of-type(3) { top: 78%; left: 7%; }
+.cell[data-x="2"][data-y="2"] .hotspot:nth-of-type(4) { top: 71%; left: 95%; }
+.cell[data-x="2"][data-y="2"] .hotspot:nth-of-type(5) { top: 80%; left: 95%; }
+
+/* (3,2) — 2 boutons */
+.cell[data-x="3"][data-y="2"] .hotspot:nth-of-type(1) { top: 71%; left: 7%; }
+.cell[data-x="3"][data-y="2"] .hotspot:nth-of-type(2) { top: 71%; left: 93%; }
+
+/* (4,2) — 2 boutons */
+.cell[data-x="4"][data-y="2"] .hotspot:nth-of-type(1) { top: 71%; left: 7%; }
+.cell[data-x="4"][data-y="2"] .hotspot:nth-of-type(2) { top: 78%; left: 7%; }
+
+/* (1,3) — 2 boutons */
+.cell[data-x="1"][data-y="3"] .hotspot:nth-of-type(1) { top: 67%; left: 93%; }
+.cell[data-x="1"][data-y="3"] .hotspot:nth-of-type(2) { top: 75%; left: 93%; }
+
+/* (3,3) — 2 boutons */
+.cell[data-x="3"][data-y="3"] .hotspot:nth-of-type(1) { top: 64%; left: 7%; }
+.cell[data-x="3"][data-y="3"] .hotspot:nth-of-type(2) { top: 64%; left: 93%; }
+
+/* (1,4) — 2 boutons */
+.cell[data-x="1"][data-y="4"] .hotspot:nth-of-type(1) { top: 35%; left: 45%; }
+.cell[data-x="1"][data-y="4"] .hotspot:nth-of-type(2) { top: 35%; left: 55%; }
+
+/* (2,4) — 2 boutons */
+.cell[data-x="2"][data-y="4"] .hotspot:nth-of-type(1) { top: 65%; left: 7%; }
+.cell[data-x="2"][data-y="4"] .hotspot:nth-of-type(2) { top: 71%; left: 93%; }
+
+/* (3,4) — 1 bouton */
+.cell[data-x="3"][data-y="4"] .hotspot:nth-of-type(1) { top: 71%; left: 7%; }
+
+/* ===== Orientation: forcer paysage en portrait ===== */
+@media (orientation: portrait) and (max-width: 1024px){
+  .stage{
+    width: 100vh;
+    height: 100vw;
+    transform: rotate(90deg);
+    transform-origin: center;
+  }
+}
+
+/* ===== Joueur (image en HTML) ===== */
+/* Position par défaut en % (même logique que les hotspots) */
+.player{
+  position: absolute;
+  /* position CSS en %, ajustable par cellule si tu veux */
+  left: 50%;
+  top: 73%;
+
+  width: clamp(48px, 10vmin, 96px);
+  aspect-ratio: 1;
+
+  /* === flip variable === */
+  --flip: 1; /* 1 = droite (sens de base), -1 = gauche */
+  transform: translate(-50%, -100%) scaleX(var(--flip));
+  transform-origin: center; /* pivot propre pour le flip */
+  transition: transform 120ms linear;
+
+  user-select: none;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 18px rgba(0,0,0,.45));
+  z-index: 3;
+}
+
+.Nuage{
+  width: 100%;
+}
+
+/* === Système de clé (intégré depuis f2) === */
+.cycle-img{
+  position: absolute;
+  pointer-events: none;    /* ne bloque jamais un hotspot */
+  z-index: 4;              /* au-dessus des boutons, sous le player */
+}
+.batiment-btn{
+  position: absolute;
+  cursor: pointer;
+  z-index: 5;              /* cliquable au-dessus des hotspots */
+  user-select: none;
+}
